@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Splitwise Redesign — Team Mewtwo Prototype</title>
+  <!-- Tailwind CSS via CDN (Zero build step required for GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons UMD -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0A0C0E;
+      color: #F4F4F5;
+      margin: 0;
+    }
+    /* Custom subtle dark scrollbar inside mobile frame */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+    /* Hide number input spinners for clean mobile UI */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0A0C0E] text-zinc-100 flex flex-col items-center justify-start py-4 px-3 selection:bg-[#1CC29F] selection:text-black">
+
+  <!-- TOP PROTOTYPE SWITCHER BAR -->
+  <header id="top-bar" class="w-full max-w-2xl bg-[#16191E] border border-white/10 rounded-2xl px-3.5 py-2.5 mb-4 shadow-xl flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <div class="w-2.5 h-2.5 rounded-full bg-[#1CC29F]"></div>
+      <span class="text-xs font-bold text-white tracking-tight">
+        Splitwise Redesign · Team Mewtwo
+      </span>
+    </div>
+
+    <nav class="flex flex-wrap items-center gap-1.5" aria-label="Prototype Switcher">
+      <button
+        type="button"
+        data-proto-nav="group"
+        class="proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-white/10 border-white/25 text-white"
+      >
+        Vallarta Group
+      </button>
+      <button
+        type="button"
+        data-proto-nav="receipt_review"
+        class="proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border flex items-center gap-1 transition-colors bg-[#121417] border-white/10 text-zinc-300 hover:border-white/25"
+      >
+        <i data-lucide="camera" class="w-3 h-3"></i>
+        <span>Prototype 1: AI Receipt</span>
+      </button>
+      <button
+        type="button"
+        data-proto-nav="voice_record"
+        class="proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border flex items-center gap-1 transition-colors bg-[#121417] border-white/10 text-zinc-300 hover:border-white/25"
+      >
+        <i data-lucide="mic" class="w-3 h-3"></i>
+        <span>Prototype 2: Voice Entry</span>
+      </button>
+      <button
+        type="button"
+        data-proto-nav="handwriting_pad"
+        class="proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border flex items-center gap-1 transition-colors bg-[#121417] border-white/10 text-zinc-300 hover:border-white/25"
+      >
+        <i data-lucide="pen-tool" class="w-3 h-3"></i>
+        <span>Prototype 3: Handwriting</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- CENTERED MOBILE DEVICE SHELL (390px x 812px) -->
+  <main class="relative w-full max-w-[390px] h-[812px] bg-[#121417] rounded-[44px] border-[6px] border-[#262A32] shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col">
+    <!-- Mobile Status Bar -->
+    <div class="px-6 pt-3 pb-1.5 flex items-center justify-between text-[12px] font-semibold text-zinc-200 select-none bg-[#121417] z-20 shrink-0">
+      <span>4:05</span>
+      <div class="w-24 h-5 bg-black rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5 text-zinc-300">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <div class="flex items-center gap-0.5">
+          <span class="text-[10px]">51</span>
+          <i data-lucide="battery" class="w-4 h-4"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Phone Toast Banner -->
+    <div
+      id="phone-toast"
+      class="hidden absolute top-12 left-4 right-4 z-50 bg-[#1B2B27] border border-[#1CC29F]/50 text-[#A7F3D0] px-3.5 py-2.5 rounded-xl text-xs font-medium shadow-xl flex items-center gap-2"
+    >
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#1CC29F] shrink-0"></i>
+      <span id="phone-toast-text"></span>
+    </div>
+
+    <!-- Dynamic Screen Viewport -->
+    <div id="screen-viewport" class="flex-1 flex flex-col overflow-hidden"></div>
+
+    <!-- Persistent Bottom Navigation Bar -->
+    <footer class="h-14 bg-[#16191E] border-t border-white/10 grid grid-cols-4 text-[11px] select-none shrink-0">
+      <button
+        type="button"
+        data-bottom-tab="groups"
+        data-target-screen="group"
+        class="bottom-tab-btn flex flex-col items-center justify-center gap-1 transition-colors text-[#1CC29F] font-semibold"
+      >
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Groups</span>
+      </button>
+      <button
+        type="button"
+        data-bottom-tab="friends"
+        data-target-screen="friends"
+        class="bottom-tab-btn flex flex-col items-center justify-center gap-1 transition-colors text-zinc-500 hover:text-zinc-300"
+      >
+        <i data-lucide="user-plus" class="w-4 h-4"></i>
+        <span>Friends</span>
+      </button>
+      <button
+        type="button"
+        data-bottom-tab="activity"
+        data-target-screen="activity"
+        class="bottom-tab-btn flex flex-col items-center justify-center gap-1 transition-colors text-zinc-500 hover:text-zinc-300"
+      >
+        <i data-lucide="activity" class="w-4 h-4"></i>
+        <span>Activity</span>
+      </button>
+      <button
+        type="button"
+        data-bottom-tab="account"
+        data-target-screen="account"
+        class="bottom-tab-btn flex flex-col items-center justify-center gap-1 transition-colors text-zinc-500 hover:text-zinc-300"
+      >
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span>Account</span>
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * Splitwise Redesign — Team Mewtwo Prototype (Self-Contained GitHub Pages Edition)
+     * Implements:
+     * 1. Vallarta Group Ledger & Net Balance Calculator
+     * 2. Full Expense Detail Screen (Itemized Breakdown, Individual Share Settlement, Inline Editing, Re-split Shortcuts, Comments, Delete)
+     * 3. Add Expense Flow with Auto-Saved Draft Indicator & No-Account Guest Support
+     * 4. Prototype 1: AI Receipt Analysis (Camera/Camera Roll + Analyze + Itemized Equal/Amount/Percent Editor)
+     * 5. Prototype 2: Voice Expense Entry (Animated Waveform + Timer + Web Speech API / Editable Transcript + Review)
+     * 6. Prototype 3: Handwritten Split Entry (Interactive HTML5 Canvas Pad + Undo/Clear + Sample Presets + OCR Review)
+     */
+
+    // --- PRESET DATA ---
+    const PRESET_SIMPLE_GAS = () => [
+      {
+        id: 'item-fuel',
+        name: 'Fuel',
+        price: 205.0,
+        mode: 'Amount',
+        splits: { you: 205.0, john: 0, ana: 0 },
+        percentages: { you: 100, john: 0, ana: 0 },
+      },
+      {
+        id: 'item-wash',
+        name: 'Car wash',
+        price: 45.0,
+        mode: 'Amount',
+        splits: { you: 0, john: 45.0, ana: 0 },
+        percentages: { you: 0, john: 100, ana: 0 },
+      },
+    ];
+
+    const PRESET_COMPLEX_WIREFRAME = () => [
+      {
+        id: 'item-fuel',
+        name: 'Fuel',
+        price: 205.0,
+        mode: 'Amount',
+        splits: { you: 187.0, john: 18.0, ana: 0 },
+        percentages: { you: 91.2, john: 8.8, ana: 0 },
+      },
+      {
+        id: 'item-wash',
+        name: 'Car wash',
+        price: 45.0,
+        mode: 'Percent',
+        splits: { you: 9.0, john: 27.0, ana: 9.0 },
+        percentages: { you: 20, john: 60, ana: 20 },
+      },
+    ];
+
+    // --- CENTRAL APPLICATION STATE ---
+    const state = {
+      screen: 'group', // group | expense_detail | settle_up | add_expense | receipt_review | receipt_assign | voice_record | voice_review | handwriting_pad | handwriting_review | friends | activity | account
+      activeBottomTab: 'groups',
+      selectedExpenseId: null,
+      editingExpenseId: null,
+
+      members: [
+        { id: 'you', name: 'You', isGuest: false },
+        { id: 'john', name: 'John', isGuest: false },
+        { id: 'ana', name: 'Ana', isGuest: false },
+      ],
+
+      expenses: [
+        {
+          id: 'exp-1',
+          title: 'Airbnb Villa Vallarta',
+          category: 'home',
+          amount: 1240.0,
+          paidBy: 'you',
+          date: 'Dec 4, 2026',
+          splitMode: 'Equal',
+          inputMethod: 'Manual Split',
+          shares: { you: 413.34, john: 413.33, ana: 413.33 },
+          settledMembers: { ana: true },
+          items: null,
+          comments: [
+            { id: 'c-1', author: 'Ana', text: 'Sent my $413.33 share via Zelle!', time: 'Dec 5' },
+          ],
+        },
+        {
+          id: 'exp-2',
+          title: 'Tacos El Fogón Dinner',
+          category: 'food',
+          amount: 148.5,
+          paidBy: 'john',
+          date: 'Dec 5, 2026',
+          splitMode: 'Itemized',
+          inputMethod: 'Split via AI Receipt',
+          shares: { you: 54.5, john: 48.0, ana: 46.0 },
+          settledMembers: {},
+          items: [
+            {
+              id: 'taco-1',
+              name: 'Al Pastor Platter & Drinks',
+              price: 102.5,
+              mode: 'Amount',
+              splits: { you: 54.5, john: 48.0, ana: 0 },
+              percentages: { you: 53.2, john: 46.8, ana: 0 },
+            },
+            {
+              id: 'taco-2',
+              name: 'Seafood Ceviche & Flan',
+              price: 46.0,
+              mode: 'Amount',
+              splits: { you: 0, john: 0, ana: 46.0 },
+              percentages: { you: 0, john: 0, ana: 100 },
+            },
+          ],
+          comments: [
+            { id: 'c-2', author: 'John', text: 'Included 18% tip on the receipt.', time: 'Dec 5' },
+          ],
+        },
+        {
+          id: 'exp-3',
+          title: 'Airport Shuttle',
+          category: 'travel',
+          amount: 95.0,
+          paidBy: 'ana',
+          date: 'Dec 6, 2026',
+          splitMode: 'Equal',
+          inputMethod: 'Split via Voice',
+          shares: { you: 31.67, john: 31.67, ana: 31.66 },
+          settledMembers: {},
+          items: null,
+          comments: [],
+        },
+      ],
+
+      showGroupAddMember: false,
+
+      // Expense Detail State
+      isEditingDetailSplit: false,
+      detailEditItems: [],
+      confirmDeleteId: null,
+
+      // Add Expense Draft State
+      draft: {
+        title: 'Car Gas',
+        amount: '250.00',
+        paidBy: 'you',
+        splitTypeLabel: 'equally',
+        appliedMethodBadge: 'Manual Split',
+        appliedItems: null,
+        saved: true,
+      },
+
+      // Itemized Editor Expanded Accordion Item ID
+      expandedItemId: 'item-wash',
+      showEditorAddGuest: false,
+
+      // Prototype 1: Receipt
+      receiptSource: 'Camera Capture',
+      isAnalyzingReceipt: false,
+      receiptItems: PRESET_SIMPLE_GAS(),
+
+      // Prototype 2: Voice
+      isRecording: false,
+      recordSeconds: 11,
+      voiceTranscript:
+        'For fuel, John pays $18 and I pay $187. For the $45 car wash, John pays 60%, Ana 20%, and I pay 20%.',
+      voiceItems: PRESET_COMPLEX_WIREFRAME(),
+
+      // Prototype 3: Handwriting
+      strokes: [],
+      currentStroke: [],
+      isDrawing: false,
+      handwritingPresetType: 'complex', // 'simple' | 'complex' | 'custom'
+      handwritingItems: PRESET_COMPLEX_WIREFRAME(),
+      isRecognizingOCR: false,
+    };
+
+    let toastTimer = null;
+    let draftSaveTimer = null;
+    let voiceTimerInterval = null;
+    let speechRecognition = null;
+
+    // --- UTILITIES ---
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('phone-toast');
+      const txt = document.getElementById('phone-toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function getMemberName(id) {
+      return state.members.find((m) => m.id === id)?.name || 'You';
+    }
+
+    function getCategoryIconMarkup(category, title) {
+      const lower = (title || '').toLowerCase();
+      if (category === 'gas' || lower.includes('gas') || lower.includes('car')) {
+        return `<i data-lucide="car" class="w-5 h-5 text-pink-300"></i>`;
+      }
+      if (category === 'home' || lower.includes('airbnb') || lower.includes('villa')) {
+        return `<i data-lucide="home" class="w-5 h-5 text-amber-300"></i>`;
+      }
+      if (category === 'food' || lower.includes('taco') || lower.includes('dinner')) {
+        return `<i data-lucide="utensils" class="w-5 h-5 text-orange-300"></i>`;
+      }
+      if (category === 'travel' || lower.includes('shuttle') || lower.includes('flight')) {
+        return `<i data-lucide="plane" class="w-5 h-5 text-sky-300"></i>`;
+      }
+      return `<i data-lucide="receipt" class="w-5 h-5 text-[#1CC29F]"></i>`;
+    }
+
+    function computeNetBalances() {
+      const net = {};
+      state.members.forEach((m) => (net[m.id] = 0));
+      state.expenses.forEach((exp) => {
+        Object.entries(exp.shares).forEach(([mId, shareAmt]) => {
+          if (mId === exp.paidBy) return;
+          const isSettled = Boolean(exp.settledMembers?.[mId]);
+          if (!isSettled && shareAmt > 0) {
+            net[exp.paidBy] = (net[exp.paidBy] || 0) + shareAmt;
+            net[mId] = (net[mId] || 0) - shareAmt;
+          }
+        });
+      });
+      return net;
+    }
+
+    function addGuestMember(rawName) {
+      const clean = (rawName || '').trim();
+      if (!clean) return false;
+      if (state.members.some((m) => m.name.toLowerCase() === clean.toLowerCase())) {
+        showToast(`${clean} is already in Vallarta`);
+        return false;
+      }
+      const id = clean.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now().toString().slice(-3);
+      state.members.push({ id, name: clean, isGuest: true });
+      showToast(`Added ${clean} as Guest (no account needed)`);
+      return true;
+    }
+
+    function navigate(nextScreen) {
+      if (state.isRecording && nextScreen !== 'voice_record') {
+        stopVoiceTimer();
+      }
+      state.screen = nextScreen;
+      state.showEditorAddGuest = false;
+      updateChromeHighlights();
+      render();
+    }
+
+    function updateChromeHighlights() {
+      // Update top prototype switcher pills
+      document.querySelectorAll('.proto-pill').forEach((btn) => {
+        const target = btn.getAttribute('data-proto-nav');
+        let active = false;
+        if (target === 'group' && (state.screen === 'group' || state.screen === 'expense_detail' || state.screen === 'settle_up')) {
+          active = true;
+        } else if (target === 'receipt_review' && state.screen.startsWith('receipt')) {
+          active = true;
+        } else if (target === 'voice_record' && state.screen.startsWith('voice')) {
+          active = true;
+        } else if (target === 'handwriting_pad' && state.screen.startsWith('handwriting')) {
+          active = true;
+        }
+
+        if (target === 'group') {
+          btn.className = active
+            ? 'proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-white/10 border-white/25 text-white'
+            : 'proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-[#121417] border-white/10 text-zinc-400 hover:text-white';
+        } else {
+          btn.className = active
+            ? 'proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border flex items-center gap-1 transition-colors bg-[#1CC29F]/20 border-[#1CC29F] text-[#1CC29F]'
+            : 'proto-pill px-2.5 py-1 rounded-lg text-xs font-medium border flex items-center gap-1 transition-colors bg-[#121417] border-white/10 text-zinc-300 hover:border-white/25';
+        }
+      });
+
+      // Update bottom navigation tabs
+      document.querySelectorAll('.bottom-tab-btn').forEach((btn) => {
+        const tab = btn.getAttribute('data-bottom-tab');
+        const isActive = state.activeBottomTab === tab;
+        btn.className = `bottom-tab-btn flex flex-col items-center justify-center gap-1 transition-colors ${
+          isActive ? 'text-[#1CC29F] font-semibold' : 'text-zinc-500 hover:text-zinc-300'
+        }`;
+      });
+    }
+
+    // --- ITEMIZED SPLIT EDITOR RENDERER (Shared by Receipt, Voice, Handwriting, & Detail Inline Edit) ---
+    function renderItemizedEditorHTML({
+      items,
+      contextKey,
+      sourceBadge = '',
+      secondaryActionLabel = '',
+      secondaryActionAttr = '',
+      applyActionAttr = '',
+    }) {
+      const itemsSum = items.reduce((s, i) => s + Number(i.price || 0), 0);
+      const totalAssigned = items.reduce((sum, item) => {
+        const itemAssigned = Object.values(item.splits).reduce((a, b) => a + (Number(b) || 0), 0);
+        return sum + itemAssigned;
+      }, 0);
+      const diff = Number((itemsSum - totalAssigned).toFixed(2));
+      const isBalanced = Math.abs(diff) <= 0.05;
+      const assignedPct = itemsSum > 0 ? Math.round((totalAssigned / itemsSum) * 100) : 100;
+
+      // Ensure expanded item exists
+      if (!items.some((i) => i.id === state.expandedItemId)) {
+        state.expandedItemId = items[items.length - 1]?.id || items[0]?.id;
+      }
+
+      const itemsHTML = items
+        .map((item) => {
+          const isExpanded = state.expandedItemId === item.id;
+          const itemSum = Object.values(item.splits).reduce((a, b) => a + (Number(b) || 0), 0);
+          const itemDiff = Number((item.price - itemSum).toFixed(2));
+          const summaryLine =
+            state.members
+              .filter((m) => (item.splits[m.id] || 0) > 0)
+              .map((m) => `${escapeHTML(m.name)} $${Number(item.splits[m.id]).toFixed(2)}`)
+              .join(' · ') || 'Unassigned';
+
+          let expandedBody = '';
+          if (isExpanded) {
+            const modeButtons = ['Equal', 'Amount', 'Percent']
+              .map(
+                (mOpt) => `
+                <button
+                  type="button"
+                  data-editor-ctx="${contextKey}"
+                  data-item-mode="${mOpt}"
+                  data-item-id="${item.id}"
+                  class="py-1.5 text-xs font-medium rounded-lg transition-all ${
+                    item.mode === mOpt
+                      ? 'bg-[#1CC29F] text-[#071D18] font-semibold shadow-sm'
+                      : 'text-zinc-400 hover:text-white'
+                  }"
+                >
+                  ${mOpt}
+                </button>`
+              )
+              .join('');
+
+            const memberRows = state.members
+              .map((member) => {
+                const amt = Number(item.splits[member.id] ?? 0);
+                const pct = Number(item.percentages[member.id] ?? 0);
+                const isIncluded = amt > 0;
+
+                let controlHTML = '';
+                if (item.mode === 'Equal') {
+                  controlHTML = `
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-zinc-400">$${amt.toFixed(2)}</span>
+                      <button
+                        type="button"
+                        data-editor-ctx="${contextKey}"
+                        data-toggle-equal="true"
+                        data-item-id="${item.id}"
+                        data-member-id="${member.id}"
+                        class="w-6 h-6 rounded-md flex items-center justify-center border transition-colors ${
+                          isIncluded
+                            ? 'bg-[#1CC29F] border-[#1CC29F] text-[#071D18]'
+                            : 'bg-[#121417] border-white/20 text-transparent'
+                        }"
+                      >
+                        <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                      </button>
+                    </div>`;
+                } else if (item.mode === 'Amount') {
+                  controlHTML = `
+                    <div class="flex items-center gap-1.5">
+                      <div class="relative w-24">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400">$</span>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value="${amt === 0 ? '' : amt}"
+                          placeholder="0.00"
+                          data-editor-ctx="${contextKey}"
+                          data-input-amount="true"
+                          data-item-id="${item.id}"
+                          data-member-id="${member.id}"
+                          class="w-full bg-[#121417] border border-white/15 focus:border-[#1CC29F] rounded-lg pl-6 pr-2 py-1 text-right text-xs text-white outline-none"
+                        />
+                      </div>
+                      <span class="text-[11px] text-zinc-500 w-10 text-right">${Math.round(pct)}%</span>
+                    </div>`;
+                } else {
+                  controlHTML = `
+                    <div class="flex items-center gap-2">
+                      <div class="relative w-20">
+                        <input
+                          type="number"
+                          step="1"
+                          value="${pct === 0 ? '' : pct}"
+                          placeholder="0"
+                          data-editor-ctx="${contextKey}"
+                          data-input-percent="true"
+                          data-item-id="${item.id}"
+                          data-member-id="${member.id}"
+                          class="w-full bg-[#121417] border border-white/15 focus:border-[#1CC29F] rounded-lg pl-2 pr-6 py-1 text-right text-xs text-white outline-none"
+                        />
+                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-zinc-400">%</span>
+                      </div>
+                      <span class="text-xs text-zinc-300 font-medium w-14 text-right">$${amt.toFixed(2)}</span>
+                    </div>`;
+                }
+
+                return `
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-[90px]">
+                      <span class="text-sm text-zinc-200 font-medium">${escapeHTML(member.name)}</span>
+                      ${
+                        member.isGuest
+                          ? `<span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Guest</span>`
+                          : ''
+                      }
+                    </div>
+                    ${controlHTML}
+                  </div>`;
+              })
+              .join('');
+
+            expandedBody = `
+              <div class="px-3.5 pb-3.5 pt-1 border-t border-white/5 space-y-3">
+                <div class="grid grid-cols-3 bg-[#121417] p-1 rounded-xl border border-white/10">
+                  ${modeButtons}
+                </div>
+                <div class="space-y-2">
+                  ${memberRows}
+                </div>
+              </div>`;
+          }
+
+          return `
+            <div class="bg-[#1C1F24] border border-white/10 rounded-2xl overflow-hidden transition-all">
+              <button
+                type="button"
+                data-toggle-accordion="${item.id}"
+                class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-white/[0.02]"
+              >
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[15px] font-semibold text-white">${escapeHTML(item.name)}</span>
+                    ${
+                      Math.abs(itemDiff) > 0.02
+                        ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            ${itemDiff > 0 ? `$${itemDiff.toFixed(2)} left` : `+$${Math.abs(itemDiff).toFixed(2)} over`}
+                          </span>`
+                        : ''
+                    }
+                  </div>
+                  <p class="text-xs text-zinc-400 mt-0.5 truncate max-w-[230px]">${summaryLine}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[15px] font-semibold text-white">$${Number(item.price).toFixed(2)}</span>
+                  <div class="w-6 h-6 rounded-md bg-white/5 flex items-center justify-center text-zinc-400">
+                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                  </div>
+                </div>
+              </button>
+              ${expandedBody}
+            </div>`;
+        })
+        .join('');
+
+      const guestBarHTML = !state.showEditorAddGuest
+        ? `
+          <div class="flex items-center justify-between pt-1">
+            <button
+              type="button"
+              id="btn-show-editor-guest"
+              class="text-xs font-medium text-[#1CC29F] hover:text-[#5EEAD4] flex items-center gap-1 py-1"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add person (or guest)
+            </button>
+            <span class="text-xs flex items-center gap-1 font-medium ${
+              isBalanced ? 'text-[#1CC29F]' : 'text-amber-400'
+            }">
+              ${
+                isBalanced
+                  ? `<i data-lucide="check" class="w-3.5 h-3.5"></i> 100% assigned`
+                  : `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ${assignedPct}% ($${Math.abs(
+                      diff
+                    ).toFixed(2)} ${diff > 0 ? 'remaining' : 'over'})`
+              }
+            </span>
+          </div>`
+        : `
+          <form id="form-editor-guest" class="flex items-center gap-2 bg-[#1C1F24] p-2 rounded-xl border border-white/10">
+            <input
+              type="text"
+              id="input-editor-guest"
+              placeholder="Guest name (no signup needed)"
+              class="flex-1 bg-[#121417] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#1CC29F]"
+            />
+            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[#1CC29F] text-[#071D18] text-xs font-semibold">
+              Add
+            </button>
+            <button type="button" id="btn-cancel-editor-guest" class="p-1 text-zinc-400 hover:text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </form>`;
+
+      return `
+        <div class="flex flex-col h-full justify-between overflow-hidden">
+          <div class="flex-1 overflow-y-auto phone-scroll space-y-3 pr-0.5 pb-3">
+            ${
+              sourceBadge
+                ? `<div class="flex items-center justify-between bg-[#1C1F24] border border-white/10 rounded-xl px-3 py-2 text-xs">
+                    <span class="text-zinc-400 flex items-center gap-1.5 truncate pr-2">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1CC29F] shrink-0"></i>
+                      <span class="truncate">${escapeHTML(sourceBadge)}</span>
+                    </span>
+                    <span class="text-[#1CC29F] font-medium shrink-0">Auto-parsed</span>
+                  </div>`
+                : ''
+            }
+            ${itemsHTML}
+            ${guestBarHTML}
+          </div>
+
+          <div class="pt-3 border-t border-white/10 space-y-2.5 bg-[#121417] shrink-0">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-zinc-300 font-medium">Receipt / Expense total</span>
+              <span class="text-base font-bold text-white">$${itemsSum.toFixed(2)}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              ${
+                secondaryActionLabel
+                  ? `<button type="button" ${secondaryActionAttr} class="flex-1 py-3 px-3 rounded-xl border border-white/15 bg-[#1C1F24] hover:bg-white/5 text-zinc-200 text-xs font-semibold transition-colors">
+                      ${escapeHTML(secondaryActionLabel)}
+                    </button>`
+                  : ''
+              }
+              <button
+                type="button"
+                ${applyActionAttr}
+                ${!isBalanced ? 'disabled' : ''}
+                class="flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all shadow-lg ${
+                  isBalanced
+                    ? 'bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] shadow-emerald-500/20'
+                    : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                }"
+              >
+                Apply split
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // --- SCREEN RENDERERS ---
+
+    // 1. GROUP VIEW ("Vallarta" Trip)
+    function renderGroupScreen() {
+      const balances = computeNetBalances();
+      const youBal = balances.you || 0;
+
+      const memberBadges = state.members
+        .filter((m) => m.id !== 'you')
+        .map((m) => {
+          const val = balances[m.id] || 0;
+          const colorClass = val < -0.005 ? 'text-[#1CC29F]' : val > 0.005 ? 'text-amber-300' : 'text-zinc-400';
+          const label =
+            val < -0.005
+              ? `owes $${Math.abs(val).toFixed(2)}`
+              : val > 0.005
+              ? `owed $${val.toFixed(2)}`
+              : 'settled';
+          return `
+            <span class="text-[11px] px-2 py-0.5 rounded-lg bg-[#121417] border border-white/10 text-zinc-300">
+              ${escapeHTML(m.name)}: <strong class="${colorClass}">${label}</strong>
+            </span>`;
+        })
+        .join('');
+
+      const expenseCards = state.expenses
+        .map((exp) => {
+          const payerName = getMemberName(exp.paidBy);
+          const youShare = exp.shares.you || 0;
+          const nonPayers = state.members.filter((m) => m.id !== exp.paidBy && (exp.shares[m.id] || 0) > 0);
+          const settledCount = nonPayers.filter((m) => exp.settledMembers?.[m.id]).length;
+          const allSettled = nonPayers.length > 0 && settledCount === nonPayers.length;
+
+          let youNet = 0;
+          if (exp.paidBy === 'you') {
+            youNet = nonPayers.reduce(
+              (sum, m) => sum + (exp.settledMembers?.[m.id] ? 0 : exp.shares[m.id] || 0),
+              0
+            );
+          } else {
+            youNet = exp.settledMembers?.you ? 0 : -youShare;
+          }
+
+          return `
+            <button
+              type="button"
+              data-open-expense="${exp.id}"
+              class="w-full text-left bg-[#1C1F24] hover:bg-[#23272E] border border-white/10 hover:border-[#1CC29F]/40 rounded-2xl p-3.5 flex items-center justify-between transition-all group"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                  ${getCategoryIconMarkup(exp.category, exp.title)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-semibold text-white truncate group-hover:text-[#1CC29F] transition-colors">
+                      ${escapeHTML(exp.title)}
+                    </span>
+                    ${
+                      allSettled
+                        ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-[#1CC29F] border border-[#1CC29F]/30 shrink-0">Settled</span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="text-xs text-zinc-400 truncate">
+                    ${escapeHTML(payerName)} paid $${Number(exp.amount).toFixed(2)} · ${escapeHTML(exp.splitMode)}
+                  </div>
+                  ${
+                    exp.items
+                      ? `<div class="text-[11px] text-[#1CC29F] mt-0.5 truncate">
+                          ${exp.items.map((i) => `${escapeHTML(i.name)} ($${Number(i.price).toFixed(0)})`).join(' + ')}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <div class="text-right shrink-0 pl-2">
+                ${
+                  allSettled
+                    ? `<div class="text-xs font-semibold text-zinc-500">All paid</div>`
+                    : `<div class="text-[11px] text-zinc-400">${youNet >= 0 ? 'you lent' : 'you borrowed'}</div>
+                       <div class="text-sm font-bold ${youNet >= 0 ? 'text-[#1CC29F]' : 'text-amber-400'}">
+                         $${Math.abs(youNet).toFixed(2)}
+                       </div>`
+                }
+              </div>
+            </button>`;
+        })
+        .join('');
+
+      return `
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-4 pt-2 pb-3.5 bg-gradient-to-b from-[#1A2623] to-[#121417] border-b border-white/10 shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-300 font-bold text-lg">
+                  ✈️
+                </div>
+                <div>
+                  <h2 class="text-lg font-bold text-white leading-tight">Vallarta</h2>
+                  <p class="text-xs text-zinc-400">${state.members.length} participants · Trip</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="btn-open-settle"
+                  class="px-2.5 py-1.5 rounded-xl bg-[#1CC29F]/15 border border-[#1CC29F]/40 text-xs font-semibold text-[#1CC29F] hover:bg-[#1CC29F]/25"
+                >
+                  Settle up
+                </button>
+                <button
+                  type="button"
+                  id="btn-toggle-group-guest"
+                  class="px-2.5 py-1.5 rounded-xl bg-[#1C1F24] border border-white/15 text-xs font-medium text-zinc-200 flex items-center gap-1 hover:bg-white/5"
+                >
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5 text-[#1CC29F]"></i> + Guest
+                </button>
+              </div>
+            </div>
+
+            ${
+              state.showGroupAddMember
+                ? `<form id="form-group-add-guest" class="mb-3 bg-[#121417] p-2.5 rounded-xl border border-[#1CC29F]/40 flex items-center gap-2">
+                    <input
+                      type="text"
+                      id="input-group-guest"
+                      placeholder="Enter name (no Splitwise account needed)"
+                      class="flex-1 bg-transparent text-xs text-white outline-none placeholder:text-zinc-500"
+                    />
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1CC29F] text-[#071D18] text-xs font-bold">
+                      Add
+                    </button>
+                  </form>`
+                : ''
+            }
+
+            <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3">
+              <div class="text-xs text-zinc-400 mb-0.5">Your group standing</div>
+              ${
+                youBal >= 0
+                  ? `<div class="text-base font-bold text-[#1CC29F]">Overall, you are owed $${youBal.toFixed(2)}</div>`
+                  : `<div class="text-base font-bold text-amber-400">Overall, you owe $${Math.abs(youBal).toFixed(2)}</div>`
+              }
+              <div class="mt-2 pt-2 border-t border-white/5 flex flex-wrap gap-1.5">
+                ${memberBadges}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto phone-scroll px-4 py-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
+              <span>Expenses (tap to inspect or settle items)</span>
+              <span class="text-[#1CC29F] flex items-center gap-1">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Free Unlimited
+              </span>
+            </div>
+            ${expenseCards}
+          </div>
+
+          <div class="px-4 py-3 bg-gradient-to-t from-[#121417] via-[#121417] to-transparent shrink-0">
+            <button
+              type="button"
+              id="btn-start-add-expense"
+              class="w-full py-3 rounded-2xl bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition-all"
+            >
+              <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i> Add expense
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // 2. EXPENSE DETAIL SCREEN (Inspect, Individual Share Settlement, Inline Edit, Re-split, Comments, Delete)
+    function renderExpenseDetailScreen() {
+      const exp = state.expenses.find((e) => e.id === state.selectedExpenseId);
+      if (!exp) {
+        state.screen = 'group';
+        return renderGroupScreen();
+      }
+
+      const payerName = getMemberName(exp.paidBy);
+
+      let mainContentHTML = '';
+      if (state.isEditingDetailSplit) {
+        mainContentHTML = `
+          <div class="bg-[#16191E] border border-[#1CC29F]/40 rounded-2xl p-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#1CC29F]">Edit Split Breakdown</span>
+              <button type="button" id="btn-cancel-detail-edit" class="text-xs text-zinc-400 hover:text-white">
+                Cancel
+              </button>
+            </div>
+            ${renderItemizedEditorHTML({
+              items: state.detailEditItems,
+              contextKey: 'detailEditItems',
+              secondaryActionLabel: 'Cancel',
+              secondaryActionAttr: 'id="btn-cancel-detail-edit-2"',
+              applyActionAttr: 'id="btn-save-detail-edit"',
+            })}
+          </div>`;
+      } else {
+        const itemizedCard =
+          exp.items && exp.items.length > 0
+            ? `<div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Itemized Receipt Breakdown</span>
+                  <span class="text-[11px] text-zinc-400">${exp.items.length} items</span>
+                </div>
+                <div class="divide-y divide-white/5">
+                  ${exp.items
+                    .map(
+                      (item) => `
+                    <div class="py-2.5 first:pt-1 last:pb-1">
+                      <div class="flex justify-between text-sm font-semibold text-white">
+                        <span>${escapeHTML(item.name)}</span>
+                        <span>$${Number(item.price).toFixed(2)}</span>
+                      </div>
+                      <div class="text-xs text-zinc-400 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                        ${state.members
+                          .filter((m) => (item.splits[m.id] || 0) > 0)
+                          .map(
+                            (m) =>
+                              `<span>${escapeHTML(m.name)}: <strong class="text-zinc-200">$${Number(
+                                item.splits[m.id]
+                              ).toFixed(2)}</strong></span>`
+                          )
+                          .join('')}
+                      </div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            : '';
+
+        const shareRows = state.members
+          .map((m) => {
+            const shareAmt = Number(exp.shares[m.id] || 0);
+            if (shareAmt <= 0 && m.id !== exp.paidBy) return '';
+            const isPayer = m.id === exp.paidBy;
+            const isSettled = Boolean(exp.settledMembers?.[m.id]);
+
+            return `
+              <div class="flex items-center justify-between bg-[#121417] border border-white/10 rounded-xl px-3 py-2.5">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-semibold text-white">${escapeHTML(m.name)}</span>
+                    ${
+                      m.isGuest
+                        ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Guest</span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="text-xs text-zinc-400">
+                    ${
+                      isPayer
+                        ? `Paid $${Number(exp.amount).toFixed(2)} · Share $${shareAmt.toFixed(2)}`
+                        : `Owes $${shareAmt.toFixed(2)}`
+                    }
+                  </div>
+                </div>
+                ${
+                  isPayer
+                    ? `<span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/5 text-zinc-400">Payer</span>`
+                    : `<button
+                        type="button"
+                        data-toggle-settle-member="${m.id}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                          isSettled
+                            ? 'bg-[#1CC29F]/20 border-[#1CC29F] text-[#1CC29F]'
+                            : 'bg-[#1C1F24] border-white/20 text-zinc-200 hover:border-[#1CC29F]'
+                        }"
+                      >
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        <span>${isSettled ? 'Settled' : 'Mark Settled'}</span>
+                      </button>`
+                }
+              </div>`;
+          })
+          .join('');
+
+        const commentsList =
+          (exp.comments || []).length > 0
+            ? `<div class="space-y-2">
+                ${exp.comments
+                  .map(
+                    (c) => `
+                  <div class="bg-[#121417] rounded-xl p-2.5 border border-white/5 text-xs">
+                    <div class="flex justify-between text-[11px] text-zinc-400 mb-0.5">
+                      <strong class="text-zinc-200">${escapeHTML(c.author)}</strong>
+                      <span>${escapeHTML(c.time)}</span>
+                    </div>
+                    <p class="text-zinc-300">${escapeHTML(c.text)}</p>
+                  </div>`
+                  )
+                  .join('')}
+              </div>`
+            : `<p class="text-xs text-zinc-500">No comments yet.</p>`;
+
+        mainContentHTML = `
+          ${itemizedCard}
+
+          <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Participant Shares &amp; Settlement</span>
+              <span class="text-[11px] text-zinc-400">Tap to settle individual share</span>
+            </div>
+            <div class="space-y-2">${shareRows}</div>
+          </div>
+
+          <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3">
+            <div class="text-[11px] text-zinc-400 mb-2">Re-split this expense using:</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-resplit-mode="receipt_review" class="py-2 px-2 rounded-xl bg-[#121417] hover:bg-purple-500/15 border border-white/10 text-[11px] font-medium text-purple-300 flex items-center justify-center gap-1">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> AI Receipt
+              </button>
+              <button type="button" data-resplit-mode="voice_record" class="py-2 px-2 rounded-xl bg-[#121417] hover:bg-[#1CC29F]/15 border border-white/10 text-[11px] font-medium text-[#1CC29F] flex items-center justify-center gap-1">
+                <i data-lucide="mic" class="w-3.5 h-3.5"></i> Voice
+              </button>
+              <button type="button" data-resplit-mode="handwriting_pad" class="py-2 px-2 rounded-xl bg-[#121417] hover:bg-sky-500/15 border border-white/10 text-[11px] font-medium text-sky-300 flex items-center justify-center gap-1">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Handwriting
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Notes &amp; Comments (${(exp.comments || []).length})
+            </div>
+            ${commentsList}
+            <form id="form-add-comment" class="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                id="input-expense-comment"
+                placeholder="Add a note (e.g., tip or receipt note)..."
+                class="flex-1 bg-[#121417] border border-white/15 focus:border-[#1CC29F] rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <button type="submit" class="p-2 rounded-xl bg-[#1CC29F] text-[#071D18] hover:bg-[#17A587]" aria-label="Send comment">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>`;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-4 py-3 flex items-center justify-between border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <button type="button" id="btn-back-from-detail" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              </button>
+              <h2 class="text-base font-semibold text-white">Expense details</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${
+                !state.isEditingDetailSplit
+                  ? `<button type="button" id="btn-start-detail-edit" class="px-2.5 py-1.5 rounded-xl bg-[#1C1F24] border border-white/15 text-xs font-medium text-[#1CC29F] hover:bg-white/5 flex items-center gap-1">
+                      <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Split
+                    </button>`
+                  : ''
+              }
+              <button type="button" id="btn-prompt-delete-exp" class="p-1.5 rounded-xl bg-[#1C1F24] border border-white/10 text-zinc-400 hover:text-rose-400" title="Delete expense">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          ${
+            state.confirmDeleteId === exp.id
+              ? `<div class="mx-4 mt-3 p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-between gap-2 shrink-0">
+                  <span class="text-xs text-rose-200 font-medium">Delete this expense permanently?</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-cancel-delete-exp" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-zinc-200">Cancel</button>
+                    <button type="button" id="btn-confirm-delete-exp" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold">Delete</button>
+                  </div>
+                </div>`
+              : ''
+          }
+
+          <div class="flex-1 overflow-y-auto phone-scroll px-4 py-4 space-y-4">
+            <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                  ${getCategoryIconMarkup(exp.category, exp.title)}
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-white leading-snug">${escapeHTML(exp.title)}</h3>
+                  <p class="text-xs text-zinc-400 mt-0.5">Added on ${escapeHTML(exp.date)} · Vallarta</p>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/10 flex items-baseline justify-between">
+                <div>
+                  <div class="text-2xl font-extrabold text-white">$${Number(exp.amount).toFixed(2)}</div>
+                  <div class="text-xs text-zinc-400 mt-0.5">
+                    Paid by <strong class="text-zinc-200">${escapeHTML(payerName)}</strong>
+                  </div>
+                </div>
+                <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#1CC29F]/15 text-[#1CC29F] border border-[#1CC29F]/30">
+                  ${escapeHTML(exp.inputMethod || exp.splitMode)}
+                </span>
+              </div>
+            </div>
+
+            ${mainContentHTML}
+          </div>
+        </div>`;
+    }
+
+    // 3. SETTLE UP SCREEN
+    function renderSettleUpScreen() {
+      const balances = computeNetBalances();
+      const rows = state.members
+        .filter((m) => m.id !== 'you')
+        .map((m) => {
+          const net = balances[m.id] || 0;
+          return `
+            <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-white">${escapeHTML(m.name)}</div>
+                <div class="text-xs text-zinc-400 mt-0.5">
+                  ${
+                    net < -0.005
+                      ? `${escapeHTML(m.name)} owes you $${Math.abs(net).toFixed(2)}`
+                      : net > 0.005
+                      ? `You owe ${escapeHTML(m.name)} $${net.toFixed(2)}`
+                      : 'All settled up!'
+                  }
+                </div>
+              </div>
+              ${
+                Math.abs(net) > 0.01
+                  ? `<button type="button" data-record-full-settle="${m.id}" class="px-3 py-2 rounded-xl bg-[#1CC29F] text-[#071D18] text-xs font-bold">
+                      Record Payment
+                    </button>`
+                  : ''
+              }
+            </div>`;
+        })
+        .join('');
+
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-hidden">
+          <div class="flex items-center gap-3 mb-4">
+            <button type="button" id="btn-back-settle" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h2 class="text-lg font-semibold text-white">Settle up · Vallarta</h2>
+          </div>
+          <div class="flex-1 overflow-y-auto phone-scroll space-y-3">
+            <p class="text-xs text-zinc-400">
+              Record external payments (Venmo, Zelle, Cash) or mark individual expenses settled inside each bill.
+            </p>
+            ${rows}
+          </div>
+        </div>`;
+    }
+
+    // 4. ADD EXPENSE HUB
+    function renderAddExpenseScreen() {
+      const d = state.draft;
+      const payerOptions = state.members
+        .map(
+          (m) =>
+            `<option value="${m.id}" class="bg-[#1C1F24]" ${d.paidBy === m.id ? 'selected' : ''}>${
+              m.id === 'you' ? 'you' : escapeHTML(m.name)
+            }</option>`
+        )
+        .join('');
+
+      const appliedPreview = d.appliedItems
+        ? `<div class="bg-[#1C1F24] border border-[#1CC29F]/40 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[#1CC29F] flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${escapeHTML(d.appliedMethodBadge)} Ready
+              </span>
+              <button type="button" id="btn-edit-applied-items" class="text-[11px] text-zinc-400 underline hover:text-white">
+                Edit items
+              </button>
+            </div>
+            <div class="space-y-1 text-xs text-zinc-300">
+              ${d.appliedItems
+                .map(
+                  (item) => `
+                <div class="flex justify-between gap-2">
+                  <span class="shrink-0">${escapeHTML(item.name)} ($${Number(item.price).toFixed(2)})</span>
+                  <span class="text-zinc-400 truncate">
+                    ${state.members
+                      .filter((m) => (item.splits[m.id] || 0) > 0)
+                      .map((m) => `${escapeHTML(m.name)}: $${Number(item.splits[m.id]).toFixed(2)}`)
+                      .join(', ')}
+                  </span>
+                </div>`
+                )
+                .join('')}
+            </div>
+            <button type="button" id="btn-save-expense-cta" class="w-full mt-2 py-2.5 rounded-xl bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] font-bold text-xs transition-colors">
+              Save Expense &amp; Open Details
+            </button>
+          </div>`
+        : '';
+
+      return `
+        <div class="flex-1 flex flex-col justify-between overflow-hidden">
+          <div class="flex-1 overflow-y-auto phone-scroll">
+            <div class="px-4 py-3 flex items-center justify-between border-b border-white/5">
+              <div class="flex items-center gap-3">
+                <button type="button" id="btn-back-add-exp" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200" aria-label="Back to group">
+                  <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+                <h2 class="text-lg font-semibold text-white">Add expense</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="draft-saved-pill" class="text-[10px] text-zinc-400 flex items-center gap-1 bg-white/5 px-2 py-1 rounded-full">
+                  <span class="w-1.5 h-1.5 rounded-full ${d.saved ? 'bg-[#1CC29F]' : 'bg-amber-400 animate-pulse'}"></span>
+                  ${d.saved ? 'Draft saved' : 'Saving...'}
+                </span>
+                <button type="button" id="btn-save-expense-check" class="p-2 rounded-xl bg-[#1CC29F]/15 hover:bg-[#1CC29F]/25 text-[#1CC29F] transition-colors" aria-label="Save expense">
+                  <i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-b border-white/10 flex items-center gap-2 text-sm">
+              <span class="text-zinc-400">With</span>
+              <strong class="text-white">you</strong>
+              <span class="text-zinc-400">and:</span>
+              <button type="button" id="btn-pill-group" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1C1F24] border border-white/15 text-xs font-medium text-zinc-200 hover:border-white/30">
+                <span class="w-4 h-4 rounded bg-orange-500/30 text-orange-300 flex items-center justify-center text-[10px]">✈️</span>
+                All of Vallarta (${state.members.length})
+              </button>
+            </div>
+
+            <div class="px-5 pt-6 pb-4 space-y-5">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 shrink-0">
+                  <i data-lucide="car" class="w-6 h-6"></i>
+                </div>
+                <div class="flex-1 border-b border-white/20 focus-within:border-[#1CC29F] pb-1.5 transition-colors">
+                  <input
+                    type="text"
+                    id="input-exp-title"
+                    value="${escapeHTML(d.title)}"
+                    placeholder="Enter a description"
+                    class="w-full bg-transparent text-lg font-medium text-white outline-none placeholder:text-zinc-500"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#1C1F24] border border-white/15 flex items-center justify-center text-zinc-300 font-bold text-xl shrink-0">
+                  $
+                </div>
+                <div class="flex-1 border-b border-white/20 focus-within:border-[#1CC29F] pb-1.5 transition-colors">
+                  <input
+                    type="number"
+                    step="0.01"
+                    id="input-exp-amount"
+                    value="${escapeHTML(d.amount)}"
+                    placeholder="0.00"
+                    class="w-full bg-transparent text-3xl font-bold text-white outline-none placeholder:text-zinc-600"
+                  />
+                </div>
+              </div>
+
+              <div class="pt-1 flex flex-wrap items-center justify-center gap-2 text-sm text-zinc-300">
+                <span>Paid by</span>
+                <select id="select-exp-payer" class="px-3 py-1.5 rounded-xl bg-[#1C1F24] border border-white/20 text-white font-semibold outline-none focus:border-[#1CC29F]">
+                  ${payerOptions}
+                </select>
+                <span>and split</span>
+                <button
+                  type="button"
+                  id="btn-toggle-split-label"
+                  class="px-3 py-1.5 rounded-xl border font-semibold transition-colors ${
+                    d.appliedItems
+                      ? 'bg-[#1CC29F]/20 border-[#1CC29F] text-[#1CC29F]'
+                      : 'bg-[#1C1F24] border-white/20 text-white hover:border-[#1CC29F]'
+                  }"
+                >
+                  ${escapeHTML(d.splitTypeLabel)}
+                </button>
+              </div>
+
+              ${appliedPreview}
+            </div>
+          </div>
+
+          <div class="p-4 border-t border-white/10 bg-[#16191E] shrink-0">
+            <div class="text-[11px] text-zinc-400 mb-2.5 flex items-center justify-between">
+              <span class="flex items-center gap-1.5 font-medium text-zinc-300">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-orange-400"></i> Vallarta
+              </span>
+              <span>Choose smart split method:</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-launch-proto="receipt_review" class="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#1C1F24] hover:bg-purple-500/15 border border-purple-400/40 text-purple-200 transition-all group">
+                <i data-lucide="camera" class="w-5 h-5 text-purple-300 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[11px] font-semibold">AI Receipt</span>
+              </button>
+              <button type="button" data-launch-proto="voice_record" class="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#1C1F24] hover:bg-[#1CC29F]/15 border border-[#1CC29F]/40 text-emerald-200 transition-all group">
+                <i data-lucide="mic" class="w-5 h-5 text-[#1CC29F] group-hover:scale-110 transition-transform"></i>
+                <span class="text-[11px] font-semibold">Voice Split</span>
+              </button>
+              <button type="button" data-launch-proto="handwriting_pad" class="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#1C1F24] hover:bg-sky-500/15 border border-sky-400/40 text-sky-200 transition-all group">
+                <i data-lucide="pen-tool" class="w-5 h-5 text-sky-300 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[11px] font-semibold">Handwriting</span>
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // 5. PROTOTYPE 1: AI RECEIPT REVIEW
+    function renderReceiptReviewScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <button type="button" id="btn-back-receipt-review" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+                  <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+                <h2 class="text-lg font-semibold text-white">Review receipt</h2>
+              </div>
+              <button type="button" id="btn-camera-roll" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-[#1C1F24] border border-white/15 text-zinc-300 hover:text-white flex items-center gap-1">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-[#1CC29F]"></i> Camera Roll
+              </button>
+            </div>
+
+            <p class="text-xs text-zinc-400 mb-4">
+              Source: <span class="text-zinc-200 font-medium">${escapeHTML(state.receiptSource)}</span> · Align items inside frame
+            </p>
+
+            <div class="relative mx-auto w-full max-w-[300px] p-5 my-2">
+              <div class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-white rounded-tl-sm"></div>
+              <div class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-white rounded-tr-sm"></div>
+              <div class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-white rounded-bl-sm"></div>
+              <div class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-white rounded-br-sm"></div>
+
+              <div class="bg-[#ECE8DF] text-[#1D1E20] rounded-sm shadow-2xl p-6 font-mono text-sm relative overflow-hidden">
+                <div class="text-center border-b border-dashed border-zinc-400 pb-3 mb-4">
+                  <div class="font-bold text-xs tracking-widest uppercase">PEMEX VALLARTA #402</div>
+                  <div class="text-[10px] text-zinc-600 mt-0.5">PUERTO VALLARTA, JAL · 12/06/26</div>
+                </div>
+
+                <div class="space-y-3 text-[15px] py-2">
+                  <div class="flex justify-between">
+                    <span>Fuel</span>
+                    <span class="font-semibold">$205.00</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>Car wash</span>
+                    <span class="font-semibold">$45.00</span>
+                  </div>
+                </div>
+
+                <div class="border-t-2 border-zinc-800 mt-5 pt-3 flex justify-between font-bold text-base">
+                  <span>Total</span>
+                  <span>$250.00</span>
+                </div>
+
+                <div class="mt-5 text-center text-[10px] text-zinc-500">
+                  THANK YOU FOR YOUR VISIT
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button type="button" id="btn-retake-receipt" class="py-3.5 rounded-xl border border-white/20 bg-[#1C1F24] hover:bg-white/5 text-white text-sm font-semibold transition-colors">
+              Retake
+            </button>
+            <button type="button" id="btn-analyze-receipt" class="py-3.5 rounded-xl bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] text-sm font-bold shadow-lg shadow-emerald-500/20 transition-all">
+              ${state.isAnalyzingReceipt ? 'Analyzing...' : 'Analyze receipt'}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // 6. PROTOTYPE 1: AI RECEIPT ASSIGN ITEMS
+    function renderReceiptAssignScreen() {
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-hidden">
+          <div class="flex items-center justify-between mb-3 shrink-0">
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-back-receipt-assign" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              </button>
+              <h2 class="text-lg font-semibold text-white">Assign items</h2>
+            </div>
+            <button type="button" id="btn-receipt-complex-preset" class="text-[11px] text-zinc-400 hover:text-[#1CC29F] underline">
+              Multi-split preset
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-hidden">
+            ${renderItemizedEditorHTML({
+              items: state.receiptItems,
+              contextKey: 'receiptItems',
+              sourceBadge: 'OCR extracted 2 items from receipt',
+              applyActionAttr: 'id="btn-apply-receipt-split"',
+            })}
+          </div>
+        </div>`;
+    }
+
+    // 7. PROTOTYPE 2: VOICE RECORD SPLIT
+    function renderVoiceRecordScreen() {
+      const bars = [24, 42, 64, 38, 76, 52, 84, 46, 68, 34, 58, 72, 40, 60, 30, 48, 26]
+        .map((h, idx) => {
+          const heightPx = state.isRecording
+            ? Math.max(16, (h + ((state.recordSeconds * 19 + idx * 13) % 35)) % 82)
+            : Math.round(h * 0.75);
+          return `<div style="height: ${heightPx}px" class="w-1.5 rounded-full bg-[#1CC29F] transition-all duration-300 ${
+            state.isRecording ? 'opacity-100' : 'opacity-80'
+          }"></div>`;
+        })
+        .join('');
+
+      const formattedTime = `00:${String(state.recordSeconds).padStart(2, '0')}`;
+
+      return `
+        <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden">
+          <div class="flex-1 overflow-y-auto phone-scroll">
+            <div class="flex items-center gap-3 mb-4">
+              <button type="button" id="btn-back-voice-record" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              </button>
+              <h2 class="text-lg font-semibold text-white">Record split</h2>
+            </div>
+
+            <div class="flex items-center gap-3 pb-3 border-b border-white/15">
+              <div class="w-10 h-10 rounded-xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300">
+                <i data-lucide="car" class="w-5 h-5"></i>
+              </div>
+              <div class="text-base font-semibold text-white">
+                ${escapeHTML(state.draft.title || 'Car Gas')} · <span class="text-[#1CC29F]">$${Number(
+        state.draft.amount || 250
+      ).toFixed(0)}</span>
+              </div>
+            </div>
+
+            <div class="my-4 flex flex-col items-center">
+              <div id="voice-waveform" class="h-16 flex items-center justify-center gap-1.5 px-4">
+                ${bars}
+              </div>
+
+              <div id="voice-timer" class="text-2xl font-mono font-bold text-white mt-1.5 tracking-wider">
+                ${formattedTime}
+              </div>
+
+              <div class="w-full mt-3 bg-[#1C1F24] border border-white/15 rounded-full p-1.5 flex items-center justify-between">
+                <button type="button" id="btn-cancel-voice" class="px-3.5 py-2 text-xs text-zinc-400 hover:text-white flex items-center gap-1">
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Slide left to cancel
+                </button>
+
+                ${
+                  !state.isRecording
+                    ? `<button type="button" id="btn-start-voice" class="px-3.5 py-2 rounded-full bg-[#1CC29F]/20 border border-[#1CC29F] text-[#1CC29F] text-xs font-bold flex items-center gap-1">
+                        <i data-lucide="mic" class="w-3.5 h-3.5"></i> Speak
+                      </button>`
+                    : `<span class="text-xs text-[#1CC29F] font-medium animate-pulse">Listening...</span>`
+                }
+
+                <button type="button" id="btn-stop-voice" class="w-10 h-10 rounded-full bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] flex items-center justify-center shadow-md" title="Stop & Parse Voice">
+                  <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                <span>Recognized speech transcript:</span>
+                <span class="text-[#1CC29F]">Editable</span>
+              </div>
+              <textarea
+                rows="3"
+                id="textarea-voice-transcript"
+                class="w-full bg-[#1C1F24] border border-white/15 focus:border-[#1CC29F] rounded-2xl p-3 text-xs text-zinc-100 leading-relaxed outline-none resize-none"
+              >${escapeHTML(state.voiceTranscript)}</textarea>
+
+              <div class="pt-1 space-y-1.5">
+                <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+                  Sample Voice Instructions:
+                </div>
+                <button
+                  type="button"
+                  data-voice-preset="John owes 45 dollars for the car wash. The rest is mine."
+                  class="w-full text-left text-[11px] p-2 rounded-xl bg-[#1C1F24]/70 hover:bg-[#1C1F24] border border-white/10 text-zinc-300"
+                >
+                  &ldquo;John owes 45 dollars for the car wash. The rest is mine.&rdquo;
+                </button>
+                <button
+                  type="button"
+                  data-voice-preset="For fuel, John pays $18 and I pay $187. For the $45 car wash, John pays 60%, Ana 20%, and I pay 20%."
+                  class="w-full text-left text-[11px] p-2 rounded-xl bg-[#1C1F24]/70 hover:bg-[#1C1F24] border border-white/10 text-zinc-300"
+                >
+                  &ldquo;For fuel, John pays $18 &amp; I pay $187. Car wash: John 60%, Ana 20%, I pay 20%.&rdquo;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-parse-voice" class="w-full mt-2 py-3.5 rounded-xl bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] text-sm font-bold shadow-lg shadow-emerald-500/20 shrink-0">
+            Parse voice instruction
+          </button>
+        </div>`;
+    }
+
+    // 8. PROTOTYPE 2: REVIEW VOICE ENTRY
+    function renderVoiceReviewScreen() {
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-hidden">
+          <div class="flex items-center gap-3 mb-3 shrink-0">
+            <button type="button" id="btn-back-voice-review" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h2 class="text-lg font-semibold text-white">Review voice entry</h2>
+          </div>
+
+          <div class="flex-1 overflow-hidden">
+            ${renderItemizedEditorHTML({
+              items: state.voiceItems,
+              contextKey: 'voiceItems',
+              sourceBadge: `Heard: "${state.voiceTranscript.slice(0, 32)}..."`,
+              secondaryActionLabel: 'Record again',
+              secondaryActionAttr: 'id="btn-record-again"',
+              applyActionAttr: 'id="btn-apply-voice-split"',
+            })}
+          </div>
+        </div>`;
+    }
+
+    // 9. PROTOTYPE 3: WRITE SPLIT PAD
+    function renderHandwritingPadScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <button type="button" id="btn-back-hw-pad" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+                  <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+                <h2 class="text-lg font-semibold text-white">Write split</h2>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" id="btn-hw-sample-1" class="text-[10px] px-2 py-1 rounded-lg bg-[#1C1F24] border border-white/15 text-zinc-300 hover:text-[#1CC29F]">
+                  Sample 1
+                </button>
+                <button type="button" id="btn-hw-sample-2" class="text-[10px] px-2 py-1 rounded-lg bg-[#1C1F24] border border-white/15 text-zinc-300 hover:text-[#1CC29F]">
+                  Sample 2
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pb-3 border-b border-white/15 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300">
+                <i data-lucide="car" class="w-5 h-5"></i>
+              </div>
+              <div class="text-base font-semibold text-white">
+                ${escapeHTML(state.draft.title || 'Car Gas')} · <span class="text-[#1CC29F]">$${Number(
+        state.draft.amount || 250
+      ).toFixed(0)}</span>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[240px] bg-[#181B20] border-2 border-white/25 rounded-2xl overflow-hidden touch-none">
+              <canvas id="hw-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+              <span class="absolute bottom-2 right-3 text-[10px] text-zinc-500 pointer-events-none">
+                Draw with finger or mouse
+              </span>
+            </div>
+
+            <div class="flex items-center justify-around py-3">
+              <button type="button" id="btn-hw-undo" class="flex items-center gap-1.5 text-sm text-zinc-300 hover:text-white px-4 py-1.5 rounded-lg hover:bg-white/5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Undo
+              </button>
+              <button type="button" id="btn-hw-clear" class="flex items-center gap-1.5 text-sm text-zinc-300 hover:text-white px-4 py-1.5 rounded-lg hover:bg-white/5">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Clear
+              </button>
+            </div>
+
+            <p class="text-center text-xs text-zinc-400">
+              Write a name and an amount or percentage.
+            </p>
+          </div>
+
+          <button type="button" id="btn-hw-recognize" class="w-full py-3.5 rounded-xl bg-[#1CC29F] hover:bg-[#17A587] text-[#071D18] text-sm font-bold shadow-lg shadow-emerald-500/20 transition-all">
+            ${state.isRecognizingOCR ? 'Recognizing handwriting...' : 'Recognize'}
+          </button>
+        </div>`;
+    }
+
+    // 10. PROTOTYPE 3: REVIEW HANDWRITING
+    function renderHandwritingReviewScreen() {
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-hidden">
+          <div class="flex items-center gap-3 mb-3 shrink-0">
+            <button type="button" id="btn-back-hw-review" class="p-1.5 rounded-xl hover:bg-white/10 text-zinc-200">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h2 class="text-lg font-semibold text-white">Review handwriting</h2>
+          </div>
+
+          <div class="flex-1 overflow-hidden">
+            ${renderItemizedEditorHTML({
+              items: state.handwritingItems,
+              contextKey: 'handwritingItems',
+              sourceBadge: 'Handwriting OCR matched group members',
+              secondaryActionLabel: 'Edit handwriting',
+              secondaryActionAttr: 'id="btn-edit-handwriting"',
+              applyActionAttr: 'id="btn-apply-hw-split"',
+            })}
+          </div>
+        </div>`;
+    }
+
+    // 11. BOTTOM TABS: FRIENDS / ACTIVITY / ACCOUNT
+    function renderFriendsScreen() {
+      const balances = computeNetBalances();
+      const cards = state.members
+        .filter((m) => m.id !== 'you')
+        .map((m) => {
+          const net = balances[m.id] || 0;
+          const colorClass = net < -0.005 ? 'text-[#1CC29F]' : net > 0.005 ? 'text-amber-400' : 'text-zinc-500';
+          const status =
+            net < -0.005
+              ? `owes you $${Math.abs(net).toFixed(2)}`
+              : net > 0.005
+              ? `you owe $${net.toFixed(2)}`
+              : 'settled up';
+          return `
+            <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-[#1CC29F]/15 border border-[#1CC29F]/30 flex items-center justify-center text-sm font-bold text-[#1CC29F]">
+                  ${escapeHTML(m.name[0])}
+                </div>
+                <div>
+                  <div class="text-sm font-semibold text-white flex items-center gap-1.5">
+                    ${escapeHTML(m.name)}
+                    ${
+                      m.isGuest
+                        ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">Guest</span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="text-xs text-zinc-400">Vallarta Trip</div>
+                </div>
+              </div>
+              <div class="text-xs font-bold ${colorClass}">${status}</div>
+            </div>`;
+        })
+        .join('');
+
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-y-auto phone-scroll space-y-3">
+          <h2 class="text-lg font-bold text-white">Friends &amp; Guests</h2>
+          <p class="text-xs text-zinc-400">All participants in Vallarta — guests can be added without an account.</p>
+          ${cards}
+        </div>`;
+    }
+
+    function renderActivityScreen() {
+      const rows = state.expenses
+        .map(
+          (exp) => `
+          <button
+            type="button"
+            data-open-expense="${exp.id}"
+            class="w-full text-left bg-[#1C1F24] hover:bg-[#23272E] border border-white/10 rounded-2xl p-3 flex items-center justify-between"
+          >
+            <div>
+              <div class="text-sm font-semibold text-white">${escapeHTML(exp.title)}</div>
+              <div class="text-xs text-zinc-400">$${Number(exp.amount).toFixed(2)} · ${escapeHTML(exp.inputMethod)}</div>
+            </div>
+            <span class="text-xs text-[#1CC29F] font-medium">View &rarr;</span>
+          </button>`
+        )
+        .join('');
+
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-y-auto phone-scroll space-y-2.5">
+          <h2 class="text-lg font-bold text-white">Recent Activity</h2>
+          <p class="text-xs text-zinc-400 mb-1">Tap any item to inspect expense details.</p>
+          ${rows}
+        </div>`;
+    }
+
+    function renderAccountScreen() {
+      return `
+        <div class="flex-1 flex flex-col p-4 overflow-y-auto phone-scroll space-y-3">
+          <h2 class="text-lg font-bold text-white">Account</h2>
+          <div class="bg-[#1C1F24] border border-white/10 rounded-2xl p-4 space-y-2">
+            <div class="text-sm font-bold text-white">Splitwise Redesign · Team Mewtwo</div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Interactive medium-fidelity prototype featuring unlimited free expense entries, no-account guest support, auto-saved drafts, individual item settlement, and AI Receipt / Voice / Handwriting split entry.
+            </p>
+          </div>
+        </div>`;
+    }
+
+    // --- CANVAS DRAWING INITIALIZER ---
+    function initHandwritingCanvas() {
+      const canvas = document.getElementById('hw-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function redraw() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+        }
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        // Notebook guide lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 1;
+        for (let y = 44; y < rect.height; y += 38) {
+          ctx.beginPath();
+          ctx.moveTo(12, y);
+          ctx.lineTo(rect.width - 12, y);
+          ctx.stroke();
+        }
+
+        // Render sample handwriting notation if no freehand strokes drawn yet
+        if (state.handwritingPresetType === 'simple' && state.strokes.length === 0) {
+          ctx.fillStyle = '#F4F4F5';
+          ctx.font = 'italic 22px "Comic Sans MS", "Chalkboard SE", cursive, sans-serif';
+          ctx.fillText('Car wash   John $45', 24, 65);
+          ctx.fillText('Fuel          Me $205', 24, 118);
+        } else if (state.handwritingPresetType === 'complex' && state.strokes.length === 0) {
+          ctx.fillStyle = '#F4F4F5';
+          ctx.font = 'italic 19px "Comic Sans MS", "Chalkboard SE", cursive, sans-serif';
+          ctx.fillText('Fuel', 20, 42);
+          ctx.fillText('John $18   Me $187', 20, 72);
+          ctx.fillText('Car wash $45', 20, 118);
+          ctx.fillText('John 60%', 20, 148);
+          ctx.fillText('Ana 20%   Me 20%', 20, 178);
+        }
+
+        // User strokes
+        ctx.strokeStyle = '#1CC29F';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        [...state.strokes, state.currentStroke].forEach((pts) => {
+          if (!pts || pts.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x, pts[i].y);
+          }
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      canvas.onmousedown = (e) => {
+        state.isDrawing = true;
+        state.handwritingPresetType = 'custom';
+        state.currentStroke = [getCoords(e)];
+        redraw();
+      };
+      canvas.onmousemove = (e) => {
+        if (!state.isDrawing) return;
+        state.currentStroke.push(getCoords(e));
+        redraw();
+      };
+      canvas.onmouseup = canvas.onmouseleave = () => {
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+        if (state.currentStroke.length > 0) {
+          state.strokes.push(state.currentStroke);
+        }
+        state.currentStroke = [];
+        redraw();
+      };
+
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        state.isDrawing = true;
+        state.handwritingPresetType = 'custom';
+        state.currentStroke = [getCoords(e)];
+        redraw();
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (!state.isDrawing) return;
+        state.currentStroke.push(getCoords(e));
+        redraw();
+      };
+      canvas.ontouchend = () => {
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+        if (state.currentStroke.length > 0) {
+          state.strokes.push(state.currentStroke);
+        }
+        state.currentStroke = [];
+        redraw();
+      };
+
+      redraw();
+    }
+
+    // --- VOICE TIMER HELPERS ---
+    function stopVoiceTimer() {
+      state.isRecording = false;
+      if (voiceTimerInterval) {
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = null;
+      }
+      if (speechRecognition) {
+        try {
+          speechRecognition.stop();
+        } catch (e) {}
+        speechRecognition = null;
+      }
+    }
+
+    function startVoiceRecording() {
+      state.isRecording = true;
+      state.recordSeconds = 0;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          speechRecognition = new SpeechRec();
+          speechRecognition.continuous = true;
+          speechRecognition.interimResults = true;
+          speechRecognition.onresult = (event) => {
+            let text = '';
+            for (let i = 0; i < event.results.length; i++) {
+              text += event.results[i][0].transcript;
+            }
+            if (text.trim()) {
+              state.voiceTranscript = text.trim();
+              const ta = document.getElementById('textarea-voice-transcript');
+              if (ta) ta.value = state.voiceTranscript;
+            }
+          };
+          speechRecognition.start();
+        } catch (e) {}
+      }
+
+      if (voiceTimerInterval) clearInterval(voiceTimerInterval);
+      voiceTimerInterval = setInterval(() => {
+        state.recordSeconds += 1;
+        const timerEl = document.getElementById('voice-timer');
+        if (timerEl) {
+          timerEl.textContent = `00:${String(state.recordSeconds).padStart(2, '0')}`;
+        }
+        const waveEl = document.getElementById('voice-waveform');
+        if (waveEl) {
+          const bars = [24, 42, 64, 38, 76, 52, 84, 46, 68, 34, 58, 72, 40, 60, 30, 48, 26];
+          waveEl.innerHTML = bars
+            .map((h, idx) => {
+              const heightPx = Math.max(16, (h + ((state.recordSeconds * 19 + idx * 13) % 35)) % 82);
+              return `<div style="height: ${heightPx}px" class="w-1.5 rounded-full bg-[#1CC29F] transition-all duration-300 opacity-100"></div>`;
+            })
+            .join('');
+        }
+      }, 1000);
+
+      render();
+    }
+
+    // --- APPLY & SAVE ACTIONS ---
+    function applyItemizedSplit(itemsList, methodBadge) {
+      const total = itemsList.reduce((acc, i) => acc + Number(i.price || 0), 0);
+
+      // Re-splitting an existing expense from Expense Detail screen
+      if (state.editingExpenseId) {
+        const updatedShares = {};
+        state.members.forEach((m) => {
+          updatedShares[m.id] = itemsList.reduce((sum, item) => sum + (Number(item.splits[m.id]) || 0), 0);
+        });
+        state.expenses = state.expenses.map((exp) =>
+          exp.id === state.editingExpenseId
+            ? {
+                ...exp,
+                amount: total,
+                splitMode: 'Itemized',
+                inputMethod: methodBadge,
+                shares: updatedShares,
+                items: JSON.parse(JSON.stringify(itemsList)),
+              }
+            : exp
+        );
+        const targetId = state.editingExpenseId;
+        state.editingExpenseId = null;
+        state.selectedExpenseId = targetId;
+        state.isEditingDetailSplit = false;
+        showToast(`Updated split via ${methodBadge}`);
+        navigate('expense_detail');
+        return;
+      }
+
+      state.draft.amount = total.toFixed(2);
+      state.draft.appliedItems = JSON.parse(JSON.stringify(itemsList));
+      state.draft.splitTypeLabel = 'itemized';
+      state.draft.appliedMethodBadge = methodBadge;
+      showToast(`Applied ${methodBadge}`);
+      navigate('add_expense');
+    }
+
+    function saveNewExpense() {
+      const numericAmt = parseFloat(state.draft.amount) || 0;
+      if (!state.draft.title.trim() || numericAmt <= 0) {
+        showToast('Enter an expense description and amount');
+        return;
+      }
+
+      const computedShares = {};
+      if (state.draft.appliedItems) {
+        state.members.forEach((m) => {
+          computedShares[m.id] = state.draft.appliedItems.reduce(
+            (sum, item) => sum + (Number(item.splits[m.id]) || 0),
+            0
+          );
+        });
+      } else {
+        const equal = Number((numericAmt / state.members.length).toFixed(2));
+        state.members.forEach((m, i) => {
+          computedShares[m.id] =
+            i === state.members.length - 1
+              ? Number((numericAmt - equal * (state.members.length - 1)).toFixed(2))
+              : equal;
+        });
+      }
+
+      const newId = 'exp-' + Date.now();
+      const newExp = {
+        id: newId,
+        title: state.draft.title.trim(),
+        category: state.draft.title.toLowerCase().includes('gas') ? 'gas' : 'general',
+        amount: numericAmt,
+        paidBy: state.draft.paidBy,
+        date: 'Dec 6, 2026',
+        splitMode: state.draft.appliedItems ? 'Itemized' : 'Equal',
+        inputMethod: state.draft.appliedItems ? state.draft.appliedMethodBadge : 'Manual Split',
+        shares: computedShares,
+        settledMembers: {},
+        items: state.draft.appliedItems ? JSON.parse(JSON.stringify(state.draft.appliedItems)) : null,
+        comments: [],
+      };
+
+      state.expenses.unshift(newExp);
+      state.selectedExpenseId = newId;
+      state.isEditingDetailSplit = false;
+      state.activeBottomTab = 'groups';
+      showToast('Expense saved! Viewing details.');
+      navigate('expense_detail');
+    }
+
+    // --- EVENT BINDING ---
+    function bindScreenEvents() {
+      const viewport = document.getElementById('screen-viewport');
+      if (!viewport) return;
+
+      // Group Screen Events
+      const btnOpenSettle = document.getElementById('btn-open-settle');
+      if (btnOpenSettle) btnOpenSettle.onclick = () => navigate('settle_up');
+
+      const btnToggleGroupGuest = document.getElementById('btn-toggle-group-guest');
+      if (btnToggleGroupGuest) {
+        btnToggleGroupGuest.onclick = () => {
+          state.showGroupAddMember = !state.showGroupAddMember;
+          render();
+          const inp = document.getElementById('input-group-guest');
+          if (inp) inp.focus();
+        };
+      }
+
+      const formGroupGuest = document.getElementById('form-group-add-guest');
+      if (formGroupGuest) {
+        formGroupGuest.onsubmit = (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('input-group-guest');
+          if (inp && addGuestMember(inp.value)) {
+            state.showGroupAddMember = false;
+            render();
+          }
+        };
+      }
+
+      viewport.querySelectorAll('[data-open-expense]').forEach((btn) => {
+        btn.onclick = () => {
+          state.selectedExpenseId = btn.getAttribute('data-open-expense');
+          state.isEditingDetailSplit = false;
+          state.confirmDeleteId = null;
+          navigate('expense_detail');
+        };
+      });
+
+      const btnStartAddExp = document.getElementById('btn-start-add-expense');
+      if (btnStartAddExp) {
+        btnStartAddExp.onclick = () => {
+          state.editingExpenseId = null;
+          state.draft = {
+            title: 'Car Gas',
+            amount: '250.00',
+            paidBy: 'you',
+            splitTypeLabel: 'equally',
+            appliedMethodBadge: 'Manual Split',
+            appliedItems: null,
+            saved: true,
+          };
+          navigate('add_expense');
+        };
+      }
+
+      // Expense Detail Screen Events
+      const btnBackDetail = document.getElementById('btn-back-from-detail');
+      if (btnBackDetail) {
+        btnBackDetail.onclick = () => {
+          state.isEditingDetailSplit = false;
+          navigate('group');
+        };
+      }
+
+      const btnStartDetailEdit = document.getElementById('btn-start-detail-edit');
+      if (btnStartDetailEdit) {
+        btnStartDetailEdit.onclick = () => {
+          const exp = state.expenses.find((e) => e.id === state.selectedExpenseId);
+          if (!exp) return;
+          if (exp.items && exp.items.length > 0) {
+            state.detailEditItems = JSON.parse(JSON.stringify(exp.items));
+          } else {
+            const pcts = {};
+            state.members.forEach((m) => {
+              pcts[m.id] =
+                exp.amount > 0 ? Number((((exp.shares[m.id] || 0) / exp.amount) * 100).toFixed(1)) : 0;
+            });
+            state.detailEditItems = [
+              {
+                id: 'single-item-' + exp.id,
+                name: exp.title,
+                price: exp.amount,
+                mode: exp.splitMode === 'Equal' ? 'Equal' : 'Amount',
+                splits: { ...exp.shares },
+                percentages: pcts,
+              },
+            ];
+          }
+          state.isEditingDetailSplit = true;
+          render();
+        };
+      }
+
+      const cancelDetailEdit = () => {
+        state.isEditingDetailSplit = false;
+        render();
+      };
+      const btnCancelDetailEdit = document.getElementById('btn-cancel-detail-edit');
+      if (btnCancelDetailEdit) btnCancelDetailEdit.onclick = cancelDetailEdit;
+      const btnCancelDetailEdit2 = document.getElementById('btn-cancel-detail-edit-2');
+      if (btnCancelDetailEdit2) btnCancelDetailEdit2.onclick = cancelDetailEdit;
+
+      const btnSaveDetailEdit = document.getElementById('btn-save-detail-edit');
+      if (btnSaveDetailEdit) {
+        btnSaveDetailEdit.onclick = () => {
+          const exp = state.expenses.find((e) => e.id === state.selectedExpenseId);
+          if (!exp) return;
+          const total = state.detailEditItems.reduce((s, i) => s + Number(i.price || 0), 0);
+          const updatedShares = {};
+          state.members.forEach((m) => {
+            updatedShares[m.id] = state.detailEditItems.reduce(
+              (sum, item) => sum + (Number(item.splits[m.id]) || 0),
+              0
+            );
+          });
+          const hasMultipleItems = state.detailEditItems.length > 1;
+          exp.amount = total;
+          exp.splitMode = hasMultipleItems ? 'Itemized' : state.detailEditItems[0].mode;
+          exp.shares = updatedShares;
+          exp.items = hasMultipleItems ? JSON.parse(JSON.stringify(state.detailEditItems)) : null;
+          state.isEditingDetailSplit = false;
+          showToast('Expense split updated');
+          render();
+        };
+      }
+
+      const btnPromptDelete = document.getElementById('btn-prompt-delete-exp');
+      if (btnPromptDelete) {
+        btnPromptDelete.onclick = () => {
+          state.confirmDeleteId = state.selectedExpenseId;
+          render();
+        };
+      }
+
+      const btnCancelDelete = document.getElementById('btn-cancel-delete-exp');
+      if (btnCancelDelete) {
+        btnCancelDelete.onclick = () => {
+          state.confirmDeleteId = null;
+          render();
+        };
+      }
+
+      const btnConfirmDelete = document.getElementById('btn-confirm-delete-exp');
+      if (btnConfirmDelete) {
+        btnConfirmDelete.onclick = () => {
+          state.expenses = state.expenses.filter((e) => e.id !== state.selectedExpenseId);
+          state.confirmDeleteId = null;
+          state.selectedExpenseId = null;
+          showToast('Expense deleted & balances updated');
+          navigate('group');
+        };
+      }
+
+      viewport.querySelectorAll('[data-toggle-settle-member]').forEach((btn) => {
+        btn.onclick = () => {
+          const memberId = btn.getAttribute('data-toggle-settle-member');
+          const exp = state.expenses.find((e) => e.id === state.selectedExpenseId);
+          if (!exp) return;
+          exp.settledMembers = exp.settledMembers || {};
+          exp.settledMembers[memberId] = !exp.settledMembers[memberId];
+          showToast(
+            exp.settledMembers[memberId]
+              ? `Marked ${getMemberName(memberId)}'s share settled`
+              : `Marked ${getMemberName(memberId)}'s share unsettled`
+          );
+          render();
+        };
+      });
+
+      viewport.querySelectorAll('[data-resplit-mode]').forEach((btn) => {
+        btn.onclick = () => {
+          state.editingExpenseId = state.selectedExpenseId;
+          navigate(btn.getAttribute('data-resplit-mode'));
+        };
+      });
+
+      const formComment = document.getElementById('form-add-comment');
+      if (formComment) {
+        formComment.onsubmit = (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('input-expense-comment');
+          const exp = state.expenses.find((item) => item.id === state.selectedExpenseId);
+          if (!inp || !inp.value.trim() || !exp) return;
+          exp.comments = exp.comments || [];
+          exp.comments.push({
+            id: 'c-' + Date.now(),
+            author: 'You',
+            text: inp.value.trim(),
+            time: 'Just now',
+          });
+          render();
+        };
+      }
+
+      // Settle Up Screen Events
+      const btnBackSettle = document.getElementById('btn-back-settle');
+      if (btnBackSettle) btnBackSettle.onclick = () => navigate('group');
+
+      viewport.querySelectorAll('[data-record-full-settle]').forEach((btn) => {
+        btn.onclick = () => {
+          const memberId = btn.getAttribute('data-record-full-settle');
+          state.expenses.forEach((exp) => {
+            exp.settledMembers = exp.settledMembers || {};
+            exp.settledMembers[memberId] = true;
+            if (exp.paidBy === memberId) {
+              exp.settledMembers.you = true;
+            }
+          });
+          showToast(`Recorded full settlement with ${getMemberName(memberId)}`);
+          render();
+        };
+      });
+
+      // Add Expense Screen Events
+      const btnBackAddExp = document.getElementById('btn-back-add-exp');
+      if (btnBackAddExp) btnBackAddExp.onclick = () => navigate('group');
+
+      const btnPillGroup = document.getElementById('btn-pill-group');
+      if (btnPillGroup) btnPillGroup.onclick = () => navigate('group');
+
+      const triggerDraftSave = () => {
+        const pill = document.getElementById('draft-saved-pill');
+        if (pill) {
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Saving...`;
+        }
+        if (draftSaveTimer) clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(() => {
+          state.draft.saved = true;
+          const p = document.getElementById('draft-saved-pill');
+          if (p) {
+            p.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#1CC29F]"></span> Draft saved`;
+          }
+        }, 400);
+      };
+
+      const inpTitle = document.getElementById('input-exp-title');
+      if (inpTitle) {
+        inpTitle.oninput = (e) => {
+          state.draft.title = e.target.value;
+          triggerDraftSave();
+        };
+      }
+
+      const inpAmount = document.getElementById('input-exp-amount');
+      if (inpAmount) {
+        inpAmount.oninput = (e) => {
+          state.draft.amount = e.target.value;
+          triggerDraftSave();
+        };
+      }
+
+      const selPayer = document.getElementById('select-exp-payer');
+      if (selPayer) {
+        selPayer.onchange = (e) => {
+          state.draft.paidBy = e.target.value;
+          triggerDraftSave();
+        };
+      }
+
+      const btnToggleSplitLabel = document.getElementById('btn-toggle-split-label');
+      if (btnToggleSplitLabel) {
+        btnToggleSplitLabel.onclick = () => {
+          if (state.draft.appliedItems) {
+            state.receiptItems = JSON.parse(JSON.stringify(state.draft.appliedItems));
+            navigate('receipt_assign');
+          } else {
+            state.draft.splitTypeLabel = state.draft.splitTypeLabel === 'equally' ? 'unequally' : 'equally';
+            render();
+          }
+        };
+      }
+
+      const btnEditApplied = document.getElementById('btn-edit-applied-items');
+      if (btnEditApplied) {
+        btnEditApplied.onclick = () => {
+          state.receiptItems = JSON.parse(JSON.stringify(state.draft.appliedItems));
+          navigate('receipt_assign');
+        };
+      }
+
+      const btnSaveCheck = document.getElementById('btn-save-expense-check');
+      if (btnSaveCheck) btnSaveCheck.onclick = saveNewExpense;
+
+      const btnSaveCta = document.getElementById('btn-save-expense-cta');
+      if (btnSaveCta) btnSaveCta.onclick = saveNewExpense;
+
+      viewport.querySelectorAll('[data-launch-proto]').forEach((btn) => {
+        btn.onclick = () => navigate(btn.getAttribute('data-launch-proto'));
+      });
+
+      // Prototype 1: Receipt Events
+      const btnBackReceiptRev = document.getElementById('btn-back-receipt-review');
+      if (btnBackReceiptRev) {
+        btnBackReceiptRev.onclick = () =>
+          navigate(state.editingExpenseId ? 'expense_detail' : 'add_expense');
+      }
+
+      const btnCameraRoll = document.getElementById('btn-camera-roll');
+      if (btnCameraRoll) {
+        btnCameraRoll.onclick = () => {
+          state.receiptSource = 'Camera Roll Import';
+          showToast('Imported receipt photo from Camera Roll');
+          render();
+        };
+      }
+
+      const btnRetake = document.getElementById('btn-retake-receipt');
+      if (btnRetake) {
+        btnRetake.onclick = () => {
+          state.receiptSource = 'Retaken Camera Photo';
+          showToast('Receipt recaptured');
+          render();
+        };
+      }
+
+      const btnAnalyze = document.getElementById('btn-analyze-receipt');
+      if (btnAnalyze) {
+        btnAnalyze.onclick = () => {
+          state.isAnalyzingReceipt = true;
+          render();
+          setTimeout(() => {
+            state.isAnalyzingReceipt = false;
+            state.receiptItems = PRESET_SIMPLE_GAS();
+            navigate('receipt_assign');
+          }, 350);
+        };
+      }
+
+      const btnBackReceiptAssign = document.getElementById('btn-back-receipt-assign');
+      if (btnBackReceiptAssign) btnBackReceiptAssign.onclick = () => navigate('receipt_review');
+
+      const btnReceiptPreset = document.getElementById('btn-receipt-complex-preset');
+      if (btnReceiptPreset) {
+        btnReceiptPreset.onclick = () => {
+          state.receiptItems = PRESET_COMPLEX_WIREFRAME();
+          showToast('Loaded multi-split preset');
+          render();
+        };
+      }
+
+      const btnApplyReceipt = document.getElementById('btn-apply-receipt-split');
+      if (btnApplyReceipt) {
+        btnApplyReceipt.onclick = () => applyItemizedSplit(state.receiptItems, 'Split via AI Receipt');
+      }
+
+      // Prototype 2: Voice Events
+      const btnBackVoiceRec = document.getElementById('btn-back-voice-record');
+      if (btnBackVoiceRec) {
+        btnBackVoiceRec.onclick = () => {
+          stopVoiceTimer();
+          navigate(state.editingExpenseId ? 'expense_detail' : 'add_expense');
+        };
+      }
+
+      const btnCancelVoice = document.getElementById('btn-cancel-voice');
+      if (btnCancelVoice) {
+        btnCancelVoice.onclick = () => {
+          stopVoiceTimer();
+          navigate(state.editingExpenseId ? 'expense_detail' : 'add_expense');
+        };
+      }
+
+      const btnStartVoice = document.getElementById('btn-start-voice');
+      if (btnStartVoice) btnStartVoice.onclick = startVoiceRecording;
+
+      const taVoice = document.getElementById('textarea-voice-transcript');
+      if (taVoice) {
+        taVoice.oninput = (e) => {
+          state.voiceTranscript = e.target.value;
+        };
+      }
+
+      viewport.querySelectorAll('[data-voice-preset]').forEach((btn) => {
+        btn.onclick = () => {
+          state.voiceTranscript = btn.getAttribute('data-voice-preset');
+          render();
+        };
+      });
+
+      const parseVoiceAndReview = () => {
+        stopVoiceTimer();
+        const lower = (state.voiceTranscript || '').toLowerCase();
+        if (lower.includes('60%') || lower.includes('187') || lower.includes('ana')) {
+          state.voiceItems = PRESET_COMPLEX_WIREFRAME();
+        } else {
+          state.voiceItems = PRESET_SIMPLE_GAS();
+        }
+        navigate('voice_review');
+      };
+
+      const btnStopVoice = document.getElementById('btn-stop-voice');
+      if (btnStopVoice) btnStopVoice.onclick = parseVoiceAndReview;
+
+      const btnParseVoice = document.getElementById('btn-parse-voice');
+      if (btnParseVoice) btnParseVoice.onclick = parseVoiceAndReview;
+
+      const btnBackVoiceRev = document.getElementById('btn-back-voice-review');
+      if (btnBackVoiceRev) btnBackVoiceRev.onclick = () => navigate('voice_record');
+
+      const btnRecordAgain = document.getElementById('btn-record-again');
+      if (btnRecordAgain) btnRecordAgain.onclick = () => navigate('voice_record');
+
+      const btnApplyVoice = document.getElementById('btn-apply-voice-split');
+      if (btnApplyVoice) {
+        btnApplyVoice.onclick = () => applyItemizedSplit(state.voiceItems, 'Split via Voice');
+      }
+
+      // Prototype 3: Handwriting Events
+      if (state.screen === 'handwriting_pad') {
+        initHandwritingCanvas();
+      }
+
+      const btnBackHwPad = document.getElementById('btn-back-hw-pad');
+      if (btnBackHwPad) {
+        btnBackHwPad.onclick = () =>
+          navigate(state.editingExpenseId ? 'expense_detail' : 'add_expense');
+      }
+
+      const btnHwSample1 = document.getElementById('btn-hw-sample-1');
+      if (btnHwSample1) {
+        btnHwSample1.onclick = () => {
+          state.strokes = [];
+          state.handwritingPresetType = 'simple';
+          render();
+        };
+      }
+
+      const btnHwSample2 = document.getElementById('btn-hw-sample-2');
+      if (btnHwSample2) {
+        btnHwSample2.onclick = () => {
+          state.strokes = [];
+          state.handwritingPresetType = 'complex';
+          render();
+        };
+      }
+
+      const btnHwUndo = document.getElementById('btn-hw-undo');
+      if (btnHwUndo) {
+        btnHwUndo.onclick = () => {
+          state.strokes.pop();
+          render();
+        };
+      }
+
+      const btnHwClear = document.getElementById('btn-hw-clear');
+      if (btnHwClear) {
+        btnHwClear.onclick = () => {
+          state.strokes = [];
+          state.handwritingPresetType = 'custom';
+          render();
+        };
+      }
+
+      const btnHwRecognize = document.getElementById('btn-hw-recognize');
+      if (btnHwRecognize) {
+        btnHwRecognize.onclick = () => {
+          state.isRecognizingOCR = true;
+          render();
+          setTimeout(() => {
+            state.isRecognizingOCR = false;
+            state.handwritingItems =
+              state.handwritingPresetType === 'complex' ? PRESET_COMPLEX_WIREFRAME() : PRESET_SIMPLE_GAS();
+            navigate('handwriting_review');
+          }, 380);
+        };
+      }
+
+      const btnBackHwRev = document.getElementById('btn-back-hw-review');
+      if (btnBackHwRev) btnBackHwRev.onclick = () => navigate('handwriting_pad');
+
+      const btnEditHw = document.getElementById('btn-edit-handwriting');
+      if (btnEditHw) btnEditHw.onclick = () => navigate('handwriting_pad');
+
+      const btnApplyHw = document.getElementById('btn-apply-hw-split');
+      if (btnApplyHw) {
+        btnApplyHw.onclick = () => applyItemizedSplit(state.handwritingItems, 'Split via Handwriting');
+      }
+
+      // Shared Itemized Split Editor Events
+      viewport.querySelectorAll('[data-toggle-accordion]').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-toggle-accordion');
+          state.expandedItemId = state.expandedItemId === id ? null : id;
+          render();
+        };
+      });
+
+      viewport.querySelectorAll('[data-item-mode]').forEach((btn) => {
+        btn.onclick = () => {
+          const ctxKey = btn.getAttribute('data-editor-ctx');
+          const newMode = btn.getAttribute('data-item-mode');
+          const itemId = btn.getAttribute('data-item-id');
+          const list = state[ctxKey];
+          const item = list?.find((i) => i.id === itemId);
+          if (!item) return;
+
+          if (newMode === 'Equal') {
+            const active = state.members.filter(
+              (m) => (item.splits[m.id] || 0) > 0 || m.id === 'you' || m.id === 'john'
+            );
+            const count = active.length || 1;
+            const eqAmt = Number((item.price / count).toFixed(2));
+            const eqPct = Number((100 / count).toFixed(1));
+            state.members.forEach((m, idx) => {
+              if (active.some((a) => a.id === m.id)) {
+                item.splits[m.id] =
+                  idx === active.length - 1 ? Number((item.price - eqAmt * (count - 1)).toFixed(2)) : eqAmt;
+                item.percentages[m.id] = eqPct;
+              } else {
+                item.splits[m.id] = 0;
+                item.percentages[m.id] = 0;
+              }
+            });
+          }
+          item.mode = newMode;
+          render();
+        };
+      });
+
+      viewport.querySelectorAll('[data-toggle-equal]').forEach((btn) => {
+        btn.onclick = () => {
+          const ctxKey = btn.getAttribute('data-editor-ctx');
+          const itemId = btn.getAttribute('data-item-id');
+          const memberId = btn.getAttribute('data-member-id');
+          const item = state[ctxKey]?.find((i) => i.id === itemId);
+          if (!item) return;
+
+          const currentlyIn = (item.splits[memberId] || 0) > 0;
+          const currentParticipants = state.members.filter((m) => (item.splits[m.id] || 0) > 0);
+          let nextParticipants = currentlyIn
+            ? currentParticipants.filter((m) => m.id !== memberId)
+            : [...currentParticipants, state.members.find((m) => m.id === memberId)];
+
+          if (nextParticipants.length === 0) nextParticipants = [state.members[0]];
+          const share = Number((item.price / nextParticipants.length).toFixed(2));
+
+          state.members.forEach((m) => {
+            if (nextParticipants.some((p) => p.id === m.id)) {
+              item.splits[m.id] = share;
+              item.percentages[m.id] = Number((100 / nextParticipants.length).toFixed(1));
+            } else {
+              item.splits[m.id] = 0;
+              item.percentages[m.id] = 0;
+            }
+          });
+          const lastP = nextParticipants[nextParticipants.length - 1];
+          const sumWithoutLast = nextParticipants
+            .slice(0, -1)
+            .reduce((acc, p) => acc + item.splits[p.id], 0);
+          item.splits[lastP.id] = Number((item.price - sumWithoutLast).toFixed(2));
+          render();
+        };
+      });
+
+      viewport.querySelectorAll('[data-input-amount]').forEach((inp) => {
+        inp.onchange = (e) => {
+          const ctxKey = inp.getAttribute('data-editor-ctx');
+          const itemId = inp.getAttribute('data-item-id');
+          const memberId = inp.getAttribute('data-member-id');
+          const item = state[ctxKey]?.find((i) => i.id === itemId);
+          if (!item) return;
+
+          const num = Math.max(0, parseFloat(e.target.value) || 0);
+          item.splits[memberId] = num;
+          state.members.forEach((m) => {
+            item.percentages[m.id] =
+              item.price > 0 ? Number((((item.splits[m.id] || 0) / item.price) * 100).toFixed(1)) : 0;
+          });
+          render();
+        };
+      });
+
+      viewport.querySelectorAll('[data-input-percent]').forEach((inp) => {
+        inp.onchange = (e) => {
+          const ctxKey = inp.getAttribute('data-editor-ctx');
+          const itemId = inp.getAttribute('data-item-id');
+          const memberId = inp.getAttribute('data-member-id');
+          const item = state[ctxKey]?.find((i) => i.id === itemId);
+          if (!item) return;
+
+          const pct = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+          item.percentages[memberId] = pct;
+          state.members.forEach((m) => {
+            item.splits[m.id] = Number(((item.price * (item.percentages[m.id] || 0)) / 100).toFixed(2));
+          });
+          render();
+        };
+      });
+
+      const btnShowEditorGuest = document.getElementById('btn-show-editor-guest');
+      if (btnShowEditorGuest) {
+        btnShowEditorGuest.onclick = () => {
+          state.showEditorAddGuest = true;
+          render();
+          const inp = document.getElementById('input-editor-guest');
+          if (inp) inp.focus();
+        };
+      }
+
+      const btnCancelEditorGuest = document.getElementById('btn-cancel-editor-guest');
+      if (btnCancelEditorGuest) {
+        btnCancelEditorGuest.onclick = () => {
+          state.showEditorAddGuest = false;
+          render();
+        };
+      }
+
+      const formEditorGuest = document.getElementById('form-editor-guest');
+      if (formEditorGuest) {
+        formEditorGuest.onsubmit = (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('input-editor-guest');
+          if (inp && addGuestMember(inp.value)) {
+            state.showEditorAddGuest = false;
+            render();
+          }
+        };
+      }
+    }
+
+    // --- MAIN RENDER DISPATCHER ---
+    function render() {
+      const viewport = document.getElementById('screen-viewport');
+      if (!viewport) return;
+
+      let html = '';
+      switch (state.screen) {
+        case 'group':
+          html = renderGroupScreen();
+          break;
+        case 'expense_detail':
+          html = renderExpenseDetailScreen();
+          break;
+        case 'settle_up':
+          html = renderSettleUpScreen();
+          break;
+        case 'add_expense':
+          html = renderAddExpenseScreen();
+          break;
+        case 'receipt_review':
+          html = renderReceiptReviewScreen();
+          break;
+        case 'receipt_assign':
+          html = renderReceiptAssignScreen();
+          break;
+        case 'voice_record':
+          html = renderVoiceRecordScreen();
+          break;
+        case 'voice_review':
+          html = renderVoiceReviewScreen();
+          break;
+        case 'handwriting_pad':
+          html = renderHandwritingPadScreen();
+          break;
+        case 'handwriting_review':
+          html = renderHandwritingReviewScreen();
+          break;
+        case 'friends':
+          html = renderFriendsScreen();
+          break;
+        case 'activity':
+          html = renderActivityScreen();
+          break;
+        case 'account':
+          html = renderAccountScreen();
+          break;
+        default:
+          html = renderGroupScreen();
+      }
+
+      viewport.innerHTML = html;
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      bindScreenEvents();
+    }
+
+    // --- INITIALIZE GLOBAL NAVIGATION & BOOT ---
+    window.addEventListener('DOMContentLoaded', () => {
+      // Top Prototype Switcher Bar
+      document.querySelectorAll('.proto-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-proto-nav');
+          state.editingExpenseId = null;
+          if (target === 'group') {
+            state.activeBottomTab = 'groups';
+            navigate('group');
+          } else {
+            state.draft = {
+              title: 'Car Gas',
+              amount: '250.00',
+              paidBy: 'you',
+              splitTypeLabel: 'equally',
+              appliedMethodBadge: 'Manual Split',
+              appliedItems: null,
+              saved: true,
+            };
+            navigate(target);
+          }
+        });
+      });
+
+      // Bottom Tab Bar
+      document.querySelectorAll('.bottom-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeBottomTab = btn.getAttribute('data-bottom-tab');
+          state.editingExpenseId = null;
+          navigate(btn.getAttribute('data-target-screen'));
+        });
+      });
+
+      updateChromeHighlights();
+      render();
+    });
+  </script>
+</body>
+</html>
